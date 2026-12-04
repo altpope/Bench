@@ -1,47 +1,44 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+import { ref } from 'vue'
+import MenuPage from './pages/MenuPage.vue'
+import AdminPage from './pages/AdminPage.vue'
+
+const currentPage = ref<'menu' | 'admin'>('menu')
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+  <div class="min-h-screen bg-base-100">
+    <!-- Navigation -->
+    <nav class="navbar bg-base-200 shadow-md sticky top-0 z-50">
+      <div class="container mx-auto px-4 w-full">
+        <div class="flex-1">
+          <button class="btn btn-ghost text-xl" @click="currentPage = 'menu'">
+            🍽️ Restaurant Menu
+          </button>
+        </div>
+        <div class="flex-none">
+          <button
+            class="btn"
+            :class="{ 'btn-primary': currentPage === 'menu', 'btn-ghost': currentPage !== 'menu' }"
+            @click="currentPage = 'menu'"
+          >
+            Menu
+          </button>
+          <button
+            class="btn"
+            :class="{ 'btn-primary': currentPage === 'admin', 'btn-ghost': currentPage !== 'admin' }"
+            @click="currentPage = 'admin'"
+          >
+            Admin
+          </button>
+        </div>
+      </div>
+    </nav>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-    </div>
-  </header>
-
-  <main>
-    <TheWelcome />
-  </main>
+    <!-- Pages -->
+    <MenuPage v-if="currentPage === 'menu'" />
+    <AdminPage v-else-if="currentPage === 'admin'" />
+  </div>
 </template>
 
-<style scoped>
-header {
-  line-height: 1.5;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
-</style>
+<style scoped></style>

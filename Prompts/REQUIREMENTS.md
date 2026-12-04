@@ -202,7 +202,12 @@ A restaurant website that allows customers to browse a menu with real-time produ
 - **Build Tool:** Vite
 - **State Management:** Pinia (or component state if simple enough)
 - **HTTP Client:** Firebase SDK (for real-time database)
-- **Styling:** CSS/SCSS (or Tailwind if preferred)
+- **CSS Framework:** Tailwind CSS + daisyUI
+  - Tailwind for utility-first responsive design
+  - daisyUI for pre-built components (modals, forms, buttons, tables)
+  - Quick admin CRUD interface development
+  - Modern, professional restaurant aesthetic
+  - Mobile-first responsive design
 
 ### 3.2 Code Organization
 ```
