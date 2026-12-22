@@ -29,6 +29,30 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 npm install
 ```
 
+### Firebase configuration
+
+Copy `.env.example` to `.env` and set the Firebase web app values from your Firebase project. These client configuration values identify the project; do not put service-account keys in `VITE_` variables or commit them.
+
+Products and categories are read from the public Firestore collections `products` and `categories`. `firestore.rules` intentionally denies browser writes until administrator authentication is implemented. The public administration UI therefore cannot mutate the live database yet.
+
+### Seed data
+
+Seed the initial categories and menu products using the Firebase Admin SDK:
+
+1. Set `VITE_FIREBASE_PROJECT_ID` in `.env`.
+2. Authenticate locally with Google Application Default Credentials for a trusted account with Firestore write access. Never commit or expose service-account credentials.
+3. Run `npm run seed`.
+
+The script uses stable document IDs and merge writes, so it can be safely rerun to update the initial seed records.
+
+### Local development checks
+
+```sh
+npm test
+npm run type-check
+npm run build
+```
+
 ### Compile and Hot-Reload for Development
 
 ```sh

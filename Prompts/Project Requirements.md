@@ -4,7 +4,7 @@
 
 Build a complete restaurant website for TangyCo that allows customers to browse and search the menu, view product details, and filter products by category. The project will also include an administrative page for creating, updating, and deleting products and categories.
 
-The initial administrator interface is intentionally public and does not require authentication. Authentication and hiding the administrator page behind an authorized login must be added in a future phase.
+The initial administrator interface is intentionally public and does not require authentication. Firestore must allow public menu reads but deny unauthenticated writes. Live administrator mutations will be enabled after authentication and authorized administrator access are added in a future phase.
 
 ## 2. Technology Stack
 
@@ -109,6 +109,9 @@ Provide a CRUD interface for categories:
 - Use a local loading state for operations that are waiting on Firestore.
 - Prevent duplicate writes and destructive actions while an operation is in progress.
 - Apply Firestore security rules before exposing the application publicly.
+- Allow public menu reads, but deny unauthenticated client writes.
+- Keep live product and category mutations disabled until authenticated administrator access is implemented.
+- Use the Firebase Emulator for local CRUD development and testing where needed.
 - Re-evaluate rules when authentication is implemented.
 
 ## 5. Seed Data
@@ -217,9 +220,16 @@ Each product must include a sensible description. Seed descriptions must be stor
 - The category dropdown includes `All` and categories loaded from Firestore.
 - Selecting a product opens an accessible details modal.
 - The customer page handles loading and Firebase errors.
-- Product and category CRUD operations work against Cloud Firestore.
+- Product and category CRUD operations are implemented behind the Firestore service layer and can be tested with service mocks or the Firebase Emulator.
+- Unauthenticated clients cannot write to live Cloud Firestore; enable live CRUD only after authenticated administrator access is added.
 - Product forms load category choices from Firestore.
 - Duplicate category names are rejected.
 - Seed data includes all 12 specified products and their appropriate categories.
 - The application is responsive and usable on mobile and desktop.
 - The production build succeeds.
+
+## 13. Future Authentication Phase
+
+- Add Firebase Authentication and restrict the administrator interface to authorized users.
+- Update Firestore rules to allow writes only to authorized administrators.
+- Enable live product and category CRUD after the authorization rules are deployed and verified.

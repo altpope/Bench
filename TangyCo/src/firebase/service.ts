@@ -1,7 +1,9 @@
 import {
   collection,
+  connectFirestoreEmulator,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   getFirestore,
   query,
@@ -24,8 +26,26 @@ export const COLLECTIONS = {
   products: 'products',
 } as const
 
+let db: ReturnType<typeof getFirestore> | undefined
+
 function getFirestoreDb() {
-  return getFirestore(getFirebaseApp())
+  if (!db) {
+    db = getFirestore(getFirebaseApp())
+    const emulatorHost = import.meta.env.VITE_FIRESTORE_EMULATOR_HOST?.trim()
+    if (emulatorHost) {
+      const separator = emulatorHost.lastIndexOf(':')
+      if (separator <= 0) {
+        throw new Error('VITE_FIRESTORE_EMULATOR_HOST must use the host:port format.')
+      }
+      const host = emulatorHost.slice(0, separator)
+      const port = Number(emulatorHost.slice(separator + 1))
+      if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error('VITE_FIRESTORE_EMULATOR_HOST must include a valid port.')
+      }
+      connectFirestoreEmulator(db, host, port)
+    }
+  }
+  return db
 }
 
 function requireText(value: string, fieldName: string): string {
@@ -57,6 +77,11 @@ export function validateProductInput(input: ProductInput): ProductInput {
     categoryId: requireText(input.categoryId, 'Category'),
     imageUrl: requireImageUrl(input.imageUrl),
   }
+}
+
+async function requireExistingCategory(categoryId: string): Promise<void> {
+  const category = await getDoc(doc(getFirestoreDb(), COLLECTIONS.categories, categoryId))
+  if (!category.exists()) throw new Error('Choose an existing category.')
 }
 
 function mapCategory(id: string, data: DocumentData): Category {
@@ -146,6 +171,7 @@ export async function deleteCategory(id: string): Promise<void> {
 export async function createProduct(input: ProductInput): Promise<Product> {
   const db = getFirestoreDb()
   const data = validateProductInput(input)
+  await requireExistingCategory(data.categoryId)
   const productDoc = doc(collection(db, COLLECTIONS.products))
   await setDoc(productDoc, {
     ...data,
@@ -158,6 +184,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
 export async function updateProduct(id: string, input: ProductInput): Promise<Product> {
   const db = getFirestoreDb()
   const data = validateProductInput(input)
+  await requireExistingCategory(data.categoryId)
   await setDoc(
     doc(db, COLLECTIONS.products, id),
     { ...data, updatedAt: serverTimestamp() },

@@ -1,29 +1,15 @@
 import 'dotenv/config'
-import { initializeApp } from 'firebase/app'
-import { doc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore'
+import { applicationDefault, initializeApp } from 'firebase-admin/app'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
 import { seedCategories, seedProducts } from '../src/firebase/seed-data'
 
-const requiredVariables = [
-  'VITE_FIREBASE_API_KEY',
-  'VITE_FIREBASE_PROJECT_ID',
-  'VITE_FIREBASE_APP_ID',
-] as const
-
-for (const variable of requiredVariables) {
-  if (!process.env[variable]) {
-    throw new Error(`Missing ${variable}. Copy .env.example to .env and add Firebase values.`)
-  }
+const projectId = process.env.VITE_FIREBASE_PROJECT_ID
+if (!projectId) {
+  throw new Error('Missing VITE_FIREBASE_PROJECT_ID. Copy .env.example to .env and set the project ID.')
 }
 
-const app = initializeApp({
-  apiKey: process.env.VITE_FIREBASE_API_KEY,
-  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.VITE_FIREBASE_APP_ID,
-})
+const app = initializeApp({ credential: applicationDefault(), projectId })
 const db = getFirestore(app)
 
 async function seed() {
@@ -32,8 +18,8 @@ async function seed() {
       doc(db, 'categories', category.id),
       {
         name: category.name,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     )
@@ -47,8 +33,8 @@ async function seed() {
         description: product.description,
         categoryId: product.categoryId,
         imageUrl: product.imageUrl,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true },
     )
